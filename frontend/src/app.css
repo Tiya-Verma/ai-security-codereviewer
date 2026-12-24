@@ -1,0 +1,49 @@
+body {
+  margin: 0;
+  background: var(--nve-sys-layer-canvas-background);
+  color: var(--nve-sys-layer-canvas-color);
+}
+.kv {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 0;
+}
+.kv > div {
+  display: contents;
+}
+.kv dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.page {
+  max-width: 960px;
+  margin: 0 auto;
+}
+.caveats {
+  border-inline-start: 4px solid var(--nve-sys-accent-secondary-background, currentColor);
+  padding-inline-start: 12px;
+}
+.pipeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 24px;
+}
+/* Connector between steps; decorative, the <ol> carries the order. */
+.pipeline > li + li {
+  position: relative;
+}
+.pipeline > li + li::before {
+  content: '';
+  position: absolute;
+  top: -24px;
+  left: 32px;
+  height: 24px;
+  border-inline-start: 2px solid var(--nve-sys-layer-canvas-color);
+  opacity: 0.4;
+}
+.pipeline p {
+  margin: 0;
+}
