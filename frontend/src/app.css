@@ -1,49 +1,328 @@
+/*
+ * Look and feel come from NVIDIA Elements (theme, font, colors, components).
+ * This file only handles layout, following a few basic rules borrowed from
+ * Apple's Human Interface Guidelines:
+ *  - one surface per group; cards have no lines inside them. The metrics
+ *    grid keeps its default Elements header band and row dividers.
+ *  - equal-size tiles for peer items, aligned on a shared baseline
+ *  - spacing from the Elements space scale only (8 / 12 / 16 / 24 / 32 px)
+ *  - tabular numerals wherever numbers are compared
+ *  - light and dark follow the OS (see theme.ts)
+ */
+
 body {
   margin: 0;
   background: var(--nve-sys-layer-canvas-background);
-  color: var(--nve-sys-layer-canvas-color);
+  color: var(--nve-sys-text-color);
 }
-.kv {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 4px 16px;
-  margin: 0;
-}
-.kv > div {
-  display: contents;
-}
-.kv dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
+
+/* ---------- page frame ---------- */
+
 .page {
-  max-width: 960px;
+  box-sizing: border-box;
+  max-width: 1440px;
   margin: 0 auto;
+  padding: var(--nve-ref-space-xxl) var(--nve-ref-space-xl) var(--nve-ref-space-xxxl);
 }
-.caveats {
-  border-inline-start: 4px solid var(--nve-sys-accent-secondary-background, currentColor);
-  padding-inline-start: 12px;
+
+@media (max-width: 640px) {
+  .page {
+    padding: var(--nve-ref-space-xl) var(--nve-ref-space-md) var(--nve-ref-space-xxl);
+  }
 }
-.pipeline {
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--nve-ref-space-lg);
+}
+
+.page-header > div {
+  flex: 1 1 320px;
+}
+
+/* nve-select's list is at least as wide as its longest option; size the
+   control to match so the open list lines up with the field. */
+.page-header .run-picker {
+  width: 440px;
+  max-width: 100%;
+}
+
+/* nve-layout columns align children to the start; groups should fill the column. */
+.page > header,
+.page > section,
+.page > aside,
+.page > .split,
+.page section > * {
+  align-self: stretch;
+}
+
+/* Two sections side by side on wide screens, stacked below 1100px. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--nve-ref-space-lg);
+  align-items: stretch;
+}
+
+/* Same-height headings so both panels start on one line... */
+.split > section > :first-child {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+/* ...and same-height panels so they end on one line. */
+.split > section > nve-card,
+.split > section > nve-grid {
+  flex: 1;
+}
+
+.split nve-card-content {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.split .rates {
+  height: 100%;
+  align-content: space-between;
+}
+
+.plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (max-width: 1100px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.num,
+.page nve-grid {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- pipeline tiles ---------- */
+
+/*
+ * Five equal tiles. auto-rows: 1fr keeps every tile the same height even when
+ * the row wraps; notes sit at the bottom so values line up across tiles.
+ */
+.tiles {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-auto-rows: 1fr;
+  gap: var(--nve-ref-space-sm);
 }
-/* Connector between steps; decorative, the <ol> carries the order. */
-.pipeline > li + li {
-  position: relative;
+
+.tiles > li {
+  display: flex;
+  min-width: 0;
 }
-.pipeline > li + li::before {
-  content: '';
-  position: absolute;
-  top: -24px;
-  left: 32px;
-  height: 24px;
-  border-inline-start: 2px solid var(--nve-sys-layer-canvas-color);
-  opacity: 0.4;
+
+/* Fill the grid cell; without this a card shrinks to its content width. */
+.tiles nve-card {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
 }
-.pipeline p {
+
+.tiles nve-card-content {
+  display: flex;
+  flex: 1;
+}
+
+.tile {
+  flex: 1;
+  align-items: flex-start;
+}
+
+.tile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nve-ref-space-xs);
+  align-self: stretch;
+}
+
+.tile-head nve-icon-button {
+  flex: none;
+  margin: calc(-1 * var(--nve-ref-space-xxs)) calc(-1 * var(--nve-ref-space-xxs)) calc(-1 * var(--nve-ref-space-xxs)) 0;
+}
+
+.stage-notes {
+  max-width: 280px;
+}
+
+/* ---------- key numbers ---------- */
+
+.key-tiles {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+/* A standalone figure uses proportional digits (tabular looks loose at size). */
+.key-value {
+  white-space: nowrap;
+}
+
+/* ---------- rate bars ---------- */
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nve-ref-space-xs) var(--nve-ref-space-lg);
+}
+
+.legend {
+  list-style: none;
   margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nve-ref-space-md);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nve-ref-space-xs);
+}
+
+/* Same tokens nve-meter resolves color="orange-pumpkin" / "blue-cobalt" to. */
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.swatch-orange-pumpkin {
+  background: var(--nve-ref-color-orange-pumpkin-1100);
+}
+
+.swatch-blue-cobalt {
+  background: var(--nve-ref-color-blue-cobalt-1100);
+}
+
+.rates {
+  display: grid;
+  gap: var(--nve-ref-space-md);
+}
+
+.rate {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) 3fr;
+  gap: var(--nve-ref-space-xs) var(--nve-ref-space-lg);
+  align-items: center;
+}
+
+.rate-head {
+  display: flex;
+  align-items: center;
+  gap: var(--nve-ref-space-xxs);
+}
+
+.rate-head nve-icon-button {
+  flex: none;
+}
+
+.bars {
+  display: grid;
+  gap: var(--nve-ref-space-xs);
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 130px 1fr 40px;
+  gap: var(--nve-ref-space-sm);
+  align-items: center;
+}
+
+.bar-value {
+  text-align: end;
+}
+
+@media (max-width: 640px) {
+  .rate {
+    grid-template-columns: 1fr;
+  }
+
+  .bar-row {
+    grid-template-columns: 110px 1fr 36px;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- run context: label above value, in columns ---------- */
+
+/*
+ * 9 facts in a 3 × 3 grid. The third column is wider because it holds the two
+ * longest values (run date, corpus hash), so nothing wraps on a wide screen.
+ */
+.kv {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: var(--nve-ref-space-lg);
+}
+
+/* nve-text trims line leading, so the label needs explicit room above its value. */
+.kv > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nve-ref-space-xs);
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .kv {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.kv dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.kv code {
+  font-family: var(--nve-ref-font-family-roboto-mono, ui-monospace, monospace);
+  font-size: 0.95em;
+}
+
+.error-detail {
+  margin: var(--nve-ref-space-xs) 0 0;
+  font-family: var(--nve-ref-font-family-roboto-mono, ui-monospace, monospace);
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+/* ---------- toggletip text centring ---------- */
+
+/*
+ * nve-toggletip pulls its content in with `#content { margin: -padding/2 0 }`,
+ * which assumes untrimmed line-height. nve-text trims leading (text-box-trim),
+ * so a single line ends up ~4px above centre. Give the slotted content back the
+ * same half-padding on both sides. See ISSUES.md "nve-toggletip content sits high".
+ */
+nve-toggletip > :not([slot]) {
+  margin-block: calc(var(--nve-ref-size-400) * 0.5);
 }

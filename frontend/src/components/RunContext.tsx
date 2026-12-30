@@ -9,6 +9,7 @@ interface Props {
 /** The facts that must sit next to any metric: n, date, versions, models, context, corpus hash. */
 export function RunContext({ run, file }: Props) {
   const rows: [string, string][] = [
+    ['File', file],
     ['Samples (n)', String(run.corpus.samples)],
     ['Run date', run.generated_at],
     ['Tool version', run.tool_version],
@@ -18,24 +19,24 @@ export function RunContext({ run, file }: Props) {
     ['Backend', run.backend],
     ['Corpus sha256', run.corpus.sha256],
   ];
+  const mono = new Set(['File', 'Corpus sha256']);
   return (
-    <nve-card aria-labelledby="run-context-title">
-      <nve-card-header>
-        <h2 id="run-context-title" nve-text="heading sm medium">
-          Run context
-        </h2>
-      </nve-card-header>
-      <nve-card-content>
-        <p nve-text="body sm muted">{file}</p>
-        <dl className="kv">
-          {rows.map(([k, v]) => (
-            <div key={k}>
-              <dt nve-text="body sm muted">{k}</dt>
-              <dd nve-text="body sm">{k === 'Corpus sha256' ? <code>{v}</code> : v}</dd>
-            </div>
-          ))}
-        </dl>
-      </nve-card-content>
-    </nve-card>
+    <section aria-labelledby="run-context-title" nve-layout="column gap:sm">
+      <h2 id="run-context-title" nve-text="heading sm semibold">
+        Run context
+      </h2>
+      <nve-card>
+        <nve-card-content>
+          <dl className="kv">
+            {rows.map(([k, v]) => (
+              <div key={k}>
+                <dt nve-text="label sm muted">{k}</dt>
+                <dd nve-text="body sm">{mono.has(k) ? <code>{v}</code> : v}</dd>
+              </div>
+            ))}
+          </dl>
+        </nve-card-content>
+      </nve-card>
+    </section>
   );
 }

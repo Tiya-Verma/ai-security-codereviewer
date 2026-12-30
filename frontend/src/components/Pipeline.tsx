@@ -1,4 +1,7 @@
+import '@nvidia-elements/core/badge/define.js';
 import '@nvidia-elements/core/card/define.js';
+import '@nvidia-elements/core/icon-button/define.js';
+import '@nvidia-elements/core/toggletip/define.js';
 import { stageCounts } from '../data/pipeline';
 import type { Run } from '../data/schema';
 
@@ -11,14 +14,21 @@ interface Stage {
 function stages(run: Run): Stage[] {
   const scored = run.modes.generator_plus_verifier.metrics;
   const scoredStage: Stage = {
-    name: 'Scored against labels (generator + verifier)',
-    value: `TP ${scored.tp} · FP ${scored.fp} · FN ${scored.fn} · TN ${scored.tn}`,
-    details: ['Class-level hit: a finding counts if it flags the sample’s labeled CWE.'],
+    name: 'Scored',
+    // Non-breaking spaces keep each pair together and the "·" on the line before a wrap.
+    value: `TP\u00a0${scored.tp}\u00a0· FP\u00a0${scored.fp}\u00a0· FN\u00a0${scored.fn}\u00a0· TN\u00a0${scored.tn}`,
+    details: [
+      'Generator + verifier findings against the labels.',
+      'Class-level hit: a finding counts if it flags the sample’s labeled CWE.',
+    ],
   };
   const notRecorded: Stage = {
-    name: 'Severity threshold and suppression',
+    name: 'Filters',
     value: 'Not recorded',
-    details: ['The benchmark does not yet save findings these filters drop.'],
+    details: [
+      'Severity threshold and suppression.',
+      'The benchmark does not yet save findings these filters drop.',
+    ],
   };
 
   if (!run.samples) {
@@ -66,24 +76,45 @@ function stages(run: Run): Stage[] {
 
 export function Pipeline({ run }: { run: Run }) {
   return (
-    <section aria-labelledby="pipeline-title" nve-layout="column gap:md">
-      <h2 id="pipeline-title" nve-text="heading sm medium">
+    <section aria-labelledby="pipeline-title" nve-layout="column gap:sm">
+      <h2 id="pipeline-title" nve-text="heading sm semibold">
         Pipeline
       </h2>
-      <ol className="pipeline">
+      <ol className="tiles">
         {stages(run).map((s, i) => (
           <li key={s.name}>
             <nve-card>
               <nve-card-content>
-                <p nve-text="body sm muted">
-                  Step {i + 1}: {s.name}
-                </p>
-                <p nve-text="heading sm medium">{s.value}</p>
-                {s.details.map((d) => (
-                  <p key={d} nve-text="body sm muted">
-                    {d}
-                  </p>
-                ))}
+                <div nve-layout="column gap:sm" className="tile">
+                  <div className="tile-head">
+                    <p nve-text="label sm muted">
+                      <span className="num">{i + 1}</span> · {s.name}
+                    </p>
+                    <nve-icon-button
+                      icon-name="information-circle"
+                      container="flat"
+                      size="sm"
+                      aria-label={`About ${s.name}`}
+                      popovertarget={`stage-notes-${i}`}
+                    />
+                  </div>
+                  {s.value === 'Not recorded' ? (
+                    <nve-badge status="ignored">Not recorded</nve-badge>
+                  ) : (
+                    <p nve-text="body lg semibold" className="num">
+                      {s.value}
+                    </p>
+                  )}
+                  <nve-toggletip id={`stage-notes-${i}`}>
+                    <div nve-layout="column gap:xs" className="stage-notes">
+                      {s.details.map((d) => (
+                        <p key={d} nve-text="body sm">
+                          {d}
+                        </p>
+                      ))}
+                    </div>
+                  </nve-toggletip>
+                </div>
               </nve-card-content>
             </nve-card>
           </li>

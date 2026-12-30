@@ -4,10 +4,19 @@ import { MetricsTable } from './MetricsTable';
 import { DIFF_RUN, realRun } from '../test/runs';
 
 describe('MetricsTable', () => {
-  it('shows before, after and change read from the run metrics', () => {
+  it('shows the four counts with before, after and change', () => {
     render(<MetricsTable run={realRun(DIFF_RUN)} />);
-    const row = screen.getByText('Precision').closest('nve-grid-row');
-    expect(row).toHaveTextContent('Precision0.330.62+0.29');
-    expect(screen.getByText('False positives').closest('nve-grid-row')).toHaveTextContent('288−20');
+    const row = (label: string) =>
+      screen.getByText(label, { selector: 'nve-grid-cell' }).closest('nve-grid-row');
+    expect(row('False positives')).toHaveTextContent('False positives288−20');
+    expect(row('True negatives')).toHaveTextContent('36+3');
+    expect(screen.queryByText('Precision')).not.toBeInTheDocument();
+  });
+
+  it('keeps the plain meanings in the info popover, not the rows', () => {
+    render(<MetricsTable run={realRun(DIFF_RUN)} />);
+    expect(document.getElementById('counts-info')).toHaveTextContent(
+      'False negatives: vulnerable samples missed',
+    );
   });
 });
